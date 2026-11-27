@@ -2,3 +2,24 @@ pkg/
 api.key
 .api.key.trimmed
 *-handin.tar.gz
+
+# ---- added for Lab 2 ----
+# build output
+bin/
+*.so
+src/main/mrcoordinator
+src/main/mrworker
+src/main/mrsequential
+
+# test / run output
+src/main/mr-tmp/
+src/main/mr-out-*
+results/
+*.log
+
+# runtime data
+coord-data/
+*-data/
+
+# secrets
+*.pem
