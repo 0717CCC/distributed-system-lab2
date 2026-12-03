@@ -106,20 +106,22 @@ One coordinator and several workers on **one machine**. Workers pull tasks over 
 Coordinator, workers and user on **separate machines, with no shared file system**. Every worker also runs an RPC server, so other workers can fetch its Map output.
 
 ```
-┌────────────────────── Coordinator (machine A) ────────────────────────┐
-│    RPC server :9000   state.json   inputs/pg-*.txt   out/mr-out-Y     │
+                                                                             
+┌────────────────────── Coordinator (machine A) ────────────────────────┐    
+│    RPC server :9000   state.json   inputs/pg-*.txt   out/mr-out-Y     │    
 └───────────▲─────────────────────▲───────────────────────────────▲─────┘          
-			│                     │                               │
-SubmitJob,  │       Register,     │                               │
-JobStatus,  │       GetTask,      │                               │
-FetchOutput │       Heartbeat,    │                  (SAME RPCs)  │  
-			│		ReportTask,   │                               │  
-			│		FetchFailed   │                               │
+			│                     │                               │          
+SubmitJob,  │       Register,     │                               │          
+JobStatus,  │       GetTask,      │                               │          
+FetchOutput │       Heartbeat,    │                  (SAME RPCs)  │          
+			│		ReportTask,   │                               │          
+			│		FetchFailed   │                               │          
    ┌────────┴─────┐       ┌───────┴──────────┐           ┌────────┴─────────┐
    │ User         │       │ Worker 1 (B)     │           │ Worker 2 (C)     │
    │ (machine U)  │       │ RPC server :9100 │◀────────▶│ RPC server :9100 │
    └──────────────┘       │ data/mr-X-Y      │ Fetch     │ data/mr-X-Y      │
 						  └──────────────────┘ Partition └──────────────────┘
+
 ```
 
 |Requirement|Mechanism|
@@ -359,7 +361,7 @@ bin/mrdist-coordinator -listen :9000 -data coord-data 2>&1 | tee -a coord.log
 
 Tasks completed before the crash are not assigned again.
 
-**Requirement 3: workers reconnect and continue.** T2 and T3 show `RECONNECTED`, followed by new `TASK_START` lines, and the user finishes normally.
+**Requirement 3: workers reconnect and continue.** T2 and T3 show `RECONNECTED`, followed by `TASK_START` lines, and the user finishes normally.
 
 **Requirement 4: reports for tasks assigned by the old coordinator are accepted.** Tasks that were running during the crash completed with their original attempt number:
 
