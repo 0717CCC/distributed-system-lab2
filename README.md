@@ -106,22 +106,20 @@ One coordinator and several workers on **one machine**. Workers pull tasks over 
 Coordinator, workers and user on **separate machines, with no shared file system**. Every worker also runs an RPC server, so other workers can fetch its Map output.
 
 ```
-                                                                             
-┌────────────────────── Coordinator (machine A) ────────────────────────┐    
-│    RPC server :9000   state.json   inputs/pg-*.txt   out/mr-out-Y     │    
-└───────────▲─────────────────────▲───────────────────────────────▲─────┘          
-			│                     │                               │          
-SubmitJob,  │       Register,     │                               │          
-JobStatus,  │       GetTask,      │                               │          
-FetchOutput │       Heartbeat,    │                  (SAME RPCs)  │          
-			│		ReportTask,   │                               │          
-			│		FetchFailed   │                               │          
-   ┌────────┴─────┐       ┌───────┴──────────┐           ┌────────┴─────────┐
-   │ User         │       │ Worker 1 (B)     │           │ Worker 2 (C)     │
-   │ (machine U)  │       │ RPC server :9100 │◀────────▶│ RPC server :9100 │
-   └──────────────┘       │ data/mr-X-Y      │ Fetch     │ data/mr-X-Y      │
-						  └──────────────────┘ Partition └──────────────────┘
-
++---------------------- Coordinator (machine A) ------------------------+
+|    RPC server :9000   state.json   inputs/pg-*.txt   out/mr-out-Y     |
++-----------^---------------------^-------------------------------^-----+
+            |                     |                               |
+SubmitJob,  |       Register,     |                               |
+JobStatus,  |       GetTask,      |                               |
+FetchOutput |       Heartbeat,    |                  (SAME RPCs)  |
+            |       ReportTask,   |                               |
+            |       FetchFailed   |                               |
+   +--------+-----+       +-------+----------+           +--------+---------+
+   | User         |       | Worker 1 (B)     |           | Worker 2 (C)     |
+   | (machine U)  |       | RPC server :9100 |<--------->| RPC server :9100 |
+   +--------------+       | data/mr-X-Y      |   Fetch   | data/mr-X-Y      |
+                          +------------------+ Partition +------------------+
 ```
 
 |Requirement|Mechanism|
