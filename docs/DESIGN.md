@@ -314,20 +314,20 @@ os.Rename(tmp, "mr-out-Y")
 ## 3. Advanced part: overview
 
 ```
-┌────────────────────── Coordinator (machine A) ────────────────────────┐
-│    RPC server :9000   state.json   inputs/pg-*.txt   out/mr-out-Y     │
-└──────────────▲──────────────────────▲───────────────────────────────▲─┘          
-				│                     │                               │
-	SubmitJob,  │       Register,     │                               │
-	JobStatus,  │       GetTask,      │                               │
-	FetchOutput │       Heartbeat,    │                  (SAME RPCs)  │  
-				│		ReportTask,   │                               │  
-				│		FetchFailed   │                               │
-	   ┌────────┴─────┐       ┌───────┴──────────┐           ┌────────┴─────────┐
-	   │ User         │       │ Worker 1 (B)     │           │ Worker 2 (C)     │
-	   │ (machine U)  │       │ RPC server :9100 │◀─────────▶│ RPC server :9100 │
-	   └──────────────┘       │ data/mr-X-Y      │ Fetch     │ data/mr-X-Y      │
-							  └──────────────────┘ Partition └──────────────────┘
++---------------------- Coordinator (machine A) ------------------------+
+|    RPC server :9000   state.json   inputs/pg-*.txt   out/mr-out-Y     |
++-----------^---------------------^-------------------------------^-----+
+            |                     |                               |
+SubmitJob,  |       Register,     |                               |
+JobStatus,  |       GetTask,      |                               |
+FetchOutput |       Heartbeat,    |                  (SAME RPCs)  |
+            |       ReportTask,   |                               |
+            |       FetchFailed   |                               |
+   +--------+-----+       +-------+----------+           +--------+---------+
+   | User         |       | Worker 1 (B)     |           | Worker 2 (C)     |
+   | (machine U)  |       | RPC server :9100 |<--------->| RPC server :9100 |
+   +--------------+       | data/mr-X-Y      |   Fetch   | data/mr-X-Y      |
+                          +------------------+ Partition +------------------+
 ```
 
 ### 3.1 Roles (advanced)
