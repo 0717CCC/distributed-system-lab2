@@ -1,17 +1,31 @@
 # TDA596 Lab 2: MapReduce
----
 
 A MapReduce system in Go, built on the MIT 6.5840 lab skeleton: a basic version that runs on one machine with a shared file system, and a distributed version (advanced part) that runs on several machines without one.
 
-Full design notes: [`docs/DESIGN.md`](https://claude.ai/chat/docs/DESIGN.md).
+Full design notes: [`docs/DESIGN.md`](docs/DESIGN.md).
 
----
 ## Contents
 
-```table-of-contents
-```
-
----
+- [Folder architecture](#folder-architecture)
+- [Design overview](#design-overview)
+	- [Basic part](#basic-part)
+	- [Advanced part](#advanced-part)
+- [Quick start](#quick-start)
+	  - [Basic part](#basic-part-1)
+	  - [Advanced part on one machine](#advanced-part-on-one-machine)
+	  - [Advanced part on several machines (AWS)](#advanced-part-on-several-machines-aws)
+- [Testing](#testing)
+	  - [Basic implementation](#basic-implementation)
+	  - [Advanced 2.1: distribution and worker failures](#advanced-21-distribution-and-worker-failures)
+		- [Test 1: RPC, local intermediate files, outputs on the coordinator](#test-1-rpc-local-intermediate-files-outputs-on-the-coordinator)
+		- [Test 2: no task runs more than once when nothing fails](#test-2-no-task-runs-more-than-once-when-nothing-fails)
+		- [Test 3: a task not completed within 10 s is reassigned](#test-3-a-task-not-completed-within-10-s-is-reassigned)
+		- [Test 4: a dead worker is detected through heartbeats](#test-4-a-dead-worker-is-detected-through-heartbeats)
+		- [Test 5: lost Map output is re-executed](#test-5-lost-map-output-is-re-executed)
+		- [Test 6: only the Map tasks that need it are re-executed](#test-6-only-the-map-tasks-that-need-it-are-re-executed)
+	  - [Advanced 2.2: coordinator failure](#advanced-22-coordinator-failure)
+	  - [Advanced 2.3: straggler mitigation](#advanced-23-straggler-mitigation)
+    
 ## Folder architecture
 
 ```
@@ -57,7 +71,6 @@ Full design notes: [`docs/DESIGN.md`](https://claude.ai/chat/docs/DESIGN.md).
         ( other MIT labs; not used by this lab )
 ```
 
----
 
 ## Design overview
 
@@ -118,7 +131,6 @@ Coordinator, workers and user on **separate machines, with no shared file system
 |2.2 Coordinator failure|Workers and user retry with back-off (never "job done"); state saved to `state.json` after every change; restart resumes it|
 |2.3 Straggler mitigation|Progress in every heartbeat; LATE-style speculation: back up a clearly slow task on an idle worker; first copy to finish wins|
 
----
 
 ## Quick start
 
@@ -153,11 +165,10 @@ Logs of each run stay in the printed run directory (`/tmp/mrdist-run.XXXX`).
 ### dvanced part on several machines (AWS)
 -- TODO
 
----
 
-## 4. Testing
+## Testing
 
-### 4.1 Basic implementation
+### Basic implementation
 
 From the repository root:
 
@@ -178,7 +189,7 @@ rm test-mr-race.sh race.log
 
 Do not run two test scripts at the same time: they share the coordinator socket.
 
-### 4.2 Advanced 2.1: distribution and worker failures
+### Advanced 2.1: distribution and worker failures
 
 All commands below are run from the repository root, each process in its own terminal (T1 = coordinator, T2/T3 = workers, T4 = user). "Kill" means pressing **Ctrl-C** in that terminal.
 
@@ -310,7 +321,7 @@ grep "RESET" coord.log
 
 Expected: only the Maps completed by the killed worker appear in `RESET`.
 
-### 4.4 Advanced 2.2: coordinator failure
+### Advanced 2.2: coordinator failure
 
 One run covers all four requirements: kill the coordinator in the middle of a job, wait, and restart it.
 
@@ -365,7 +376,7 @@ To look at the saved state itself (`State`: 0 = Idle, 1 = InProgress, 2 = Comple
 cat coord-data/state.json
 ```
 
-### 4.5 Advanced 2.3: straggler mitigation
+### Advanced 2.3: straggler mitigation
 
 The comparison is easiest with `local-cluster.sh`. Run each command three times and report the median job time (the last line printed by the script).
 
