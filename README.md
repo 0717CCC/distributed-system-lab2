@@ -56,7 +56,7 @@ Full design notes: [`docs/DESIGN.md`](docs/DESIGN.md).
     |   |-- user.go               submit / status / fetch
     |   |-- coordinator.go        coordinator data + RPC handlers
     |   |-- coordinator_state.go  persistence and restart recovery
-    |   |-- coordinator_sched.go  assignment, timeouts, dead workers,                  |                             lost Map output, speculation
+    |   |-- coordinator_sched.go  assignment, timeouts, dead workers, lost Map output, speculation
     |
     |-- cmd/                    ADVANCED PART (programs)
     |   |-- mrdist-coordinator/
@@ -108,18 +108,18 @@ Coordinator, workers and user on **separate machines, with no shared file system
 ```
 ┌────────────────────── Coordinator (machine A) ────────────────────────┐
 │    RPC server :9000   state.json   inputs/pg-*.txt   out/mr-out-Y     │
-└──────────────▲──────────────────────▲───────────────────────────────▲─┘          
-				│                     │                               │
-	SubmitJob,  │       Register,     │                               │
-	JobStatus,  │       GetTask,      │                               │
-	FetchOutput │       Heartbeat,    │                  (SAME RPCs)  │  
-				│		ReportTask,   │                               │  
-				│		FetchFailed   │                               │
-	   ┌────────┴─────┐       ┌───────┴──────────┐           ┌────────┴─────────┐
-	   │ User         │       │ Worker 1 (B)     │           │ Worker 2 (C)     │
-	   │ (machine U)  │       │ RPC server :9100 │◀─────────▶│ RPC server :9100 │
-	   └──────────────┘       │ data/mr-X-Y      │ Fetch     │ data/mr-X-Y      │
-							  └──────────────────┘ Partition └──────────────────┘
+└───────────▲─────────────────────▲───────────────────────────────▲─────┘          
+			│                     │                               │
+SubmitJob,  │       Register,     │                               │
+JobStatus,  │       GetTask,      │                               │
+FetchOutput │       Heartbeat,    │                  (SAME RPCs)  │  
+			│		ReportTask,   │                               │  
+			│		FetchFailed   │                               │
+   ┌────────┴─────┐       ┌───────┴──────────┐           ┌────────┴─────────┐
+   │ User         │       │ Worker 1 (B)     │           │ Worker 2 (C)     │
+   │ (machine U)  │       │ RPC server :9100 │◀────────▶│ RPC server :9100 │
+   └──────────────┘       │ data/mr-X-Y      │ Fetch     │ data/mr-X-Y      │
+						  └──────────────────┘ Partition └──────────────────┘
 ```
 
 |Requirement|Mechanism|
@@ -378,7 +378,7 @@ cat coord-data/state.json
 
 ### Advanced 2.3: straggler mitigation
 
-The comparison is easiest with `local-cluster.sh`. Run each command three times and report the median job time (the last line printed by the script).
+The comparison is easiest with `local-cluster.sh`. Run each command three times and report the median job time.
 
 ```bash
 # Run A: 10 s timeout only, the third worker is 40x slower
